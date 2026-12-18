@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Anur Plotter</title>
+<meta name="theme-color" content="#1c1b1a">
+<meta property="og:title" content="Anur Plotter">
+<meta property="og:description" content="Teixeix tapissos de colors, fil a fil. Un repte o una lliga t’esperen.">
+<meta property="og:image" content="https://toniromero1973.github.io/AnurPlotter/icon.png">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Schibsted+Grotesk:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* La web d'Anur Plotter: obre l'app amb els enllaços de repte (?r=CODI → plotter://repte/CODI) i d'invitació a una lliga
+   (?unir=lliga&codi=CODI → plotter://lliga/CODI). Si l'app no s'obre, ensenya el codi per escriure'l a l'app.
+   Els colors, les lletres i la veu són els de l'app (norma 60): fons de pedra fosca, Fraunces i Schibsted Grotesk, un sol
+   botó crema, l'or només per a les estrelles. Les dades dels tapissos (tapissos.js) les genera
+   anur-plotter-app/tool/web_tapissos.js. */
+:root{color-scheme:dark;--bg:#1c1b1a;--card:#262422;--ink:#ece7e0;--mute:#a39d95;--line:#3a3631;--cream:#f4eedf;--creamInk:#1a1917;--gold:#f2c14e;--grana:#ee7fa6;--loom:#161a22;--empty:#1e232d}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100dvh;display:grid;place-items:center;background:radial-gradient(120% 60% at 50% -10%,rgba(238,127,166,.14),transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;padding:28px 18px calc(28px + env(safe-area-inset-bottom))}
+main{width:100%;max-width:420px;text-align:center}
+.lockup{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:22px}
+.lockup img{width:64px;height:64px;border-radius:16px;margin-bottom:12px;box-shadow:0 10px 30px -12px rgba(0,0,0,.8)}
+.lockup .name{font:400 26px/1 "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.32em;padding-left:.32em}
+.lockup .anur{font:600 12px/1 "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.42em;padding-left:.42em;color:var(--grana);margin-top:6px}
+.card{background:var(--card);border-radius:22px;padding:24px 20px 20px;box-shadow:0 18px 40px -18px rgba(0,0,0,.7)}
+.tag{font:800 11.5px/1 "Schibsted Grotesk",sans-serif;letter-spacing:.16em;color:var(--grana);margin:0 0 10px}
+h1{font:900 28px/1.12 Fraunces,Georgia,serif;margin:0 0 8px}
+.what{color:var(--mute);margin:0 0 18px}
+.tapis{display:flex;gap:14px;align-items:center;text-align:left;background:var(--loom);border-radius:16px;padding:12px;margin:0 0 16px}
+.tapis canvas{flex:none;width:76px;height:76px}
+.tapis b{display:block;font:900 18px/1.2 Fraunces,Georgia,serif}
+.tapis span{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+.stat{background:var(--bg);border-radius:14px;padding:12px 8px}
+.stat b{display:block;font:900 24px/1.1 Fraunces,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.stat small{display:block;font:800 11px/1.6 "Schibsted Grotesk",sans-serif;letter-spacing:.12em;color:var(--mute)}
+.stars{color:var(--gold);letter-spacing:.06em}
+.stars .off{color:#4a4640}
+a.btn,button{display:block;width:100%;font:800 17px/1 "Schibsted Grotesk",sans-serif;border-radius:14px;padding:17px 16px;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.btn{background:var(--cream);color:var(--creamInk);border:0}
+button{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+a.btn:active,button:active{transform:scale(.98)}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0 14px}
+.how{color:var(--mute);font-size:14px;margin:0 0 10px}
+.code{font:800 26px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.18em;padding:14px 8px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);user-select:all}
+.code.long{font-size:13px;letter-spacing:0;word-break:break-all;line-height:1.35;text-align:left}
+.foot{margin-top:18px;font-size:13px;color:var(--mute)}
+.seal{margin-top:26px;font:800 11px/1 "Schibsted Grotesk",sans-serif;letter-spacing:.42em;padding-left:.42em;color:#5a554f}
+@media (prefers-reduced-motion:reduce){a.btn:active,button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="lockup"><img src="icon.png" alt="" width="64" height="64"><div class="name">PLOTTER</div><div class="anur">ANUR</div></div>
+  <div class="card" id="card"></div>
+  <p class="foot" id="foot"></p>
+  <div class="seal">ANUR</div>
+</main>
+<script src="tapissos.js"></script>
+<script>
+// Ha de coincidir amb lib/net/links.dart de l'app: el codi del repte és JSON en base64 per a URL
+// {l: tapís, u, n: nom, a: fitxa, r: {t: temps, s: estrelles, e: errors, f: fils, w: acabat}, c: codi curt}.
+const T = {
+  'Repte': ['Reto', 'Challenge'],
+  '{0} et repta': ['{0} te reta', '{0} challenges you'],
+  'Et reten a Anur Plotter': ['Te retan en Anur Plotter', 'You’ve been challenged in Anur Plotter'],
+  'El mateix tapís. Acaba’l amb més estrelles o, amb les mateixes, en menys temps.': ['El mismo tapiz. Acábalo con más estrellas o, con las mismas, en menos tiempo.', 'The same tapestry. Finish it with more stars or, with the same stars, in less time.'],
+  'Tapís de {0}×{1} · {2} colors': ['Tapiz de {0}×{1} · {2} colores', 'Tapestry, {0}×{1} · {2} colours'],
+  'Tapís de {0}×{1} · 1 color': ['Tapiz de {0}×{1} · 1 color', 'Tapestry, {0}×{1} · 1 colour'],
+  'temps per superar': ['tiempo que superar', 'time to beat'],
+  'estrelles': ['estrellas', 'stars'],
+  'fils tibants': ['hilos tensos', 'taut threads'],
+  'no l’ha acabat': ['no lo ha acabado', 'didn’t finish'],
+  'Obre l’app i juga': ['Abre la app y juega', 'Open the app and play'],
+  'Copia el codi': ['Copia el código', 'Copy the code'],
+  'Copia l’enllaç': ['Copia el enlace', 'Copy the link'],
+  'Copiat!': ['¡Copiado!', 'Copied!'],
+  'Si no s’obre: a Anur Plotter, toca «Accepta un repte» i escriu aquest codi.': ['Si no se abre: en Anur Plotter, toca «Acepta un reto» y escribe este código.', 'If it doesn’t open: in Anur Plotter, tap “Accept a challenge” and type this code.'],
+  'Si no s’obre: a Anur Plotter, toca «Accepta un repte» i enganxa aquest enllaç.': ['Si no se abre: en Anur Plotter, toca «Acepta un reto» y pega este enlace.', 'If it doesn’t open: in Anur Plotter, tap “Accept a challenge” and paste this link.'],
+  'Aquest enllaç de repte no funciona': ['Este enlace de reto no funciona', 'This challenge link doesn’t work'],
+  'Demana a qui t’ha reptat que te’l torni a enviar.': ['Pide a quien te ha retado que te lo vuelva a enviar.', 'Ask whoever challenged you to send it again.'],
+  'Lliga': ['Liga', 'League'],
+  'T’han convidat a una lliga': ['Te han invitado a una liga', 'You’re invited to a league'],
+  'Cada dia, a veure qui fa més punts teixint tapissos. Hi caben 50 persones.': ['Cada día, a ver quién hace más puntos tejiendo tapices. Caben 50 personas.', 'Every day, see who scores most weaving tapestries. Up to 50 people.'],
+  'Entra a la lliga': ['Entra en la liga', 'Join the league'],
+  'Si no s’obre: a Anur Plotter, ves a Classificació › Entra amb un codi i escriu aquest codi.': ['Si no se abre: en Anur Plotter, ve a Clasificación › Entra con un código y escribe este código.', 'If it doesn’t open: in Anur Plotter, go to Leaderboard › Join with a code and type this code.'],
+  'Aquesta invitació no funciona': ['Esta invitación no funciona', 'This invitation doesn’t work'],
+  'Demana a qui t’ha convidat que te la torni a enviar.': ['Pide a quien te ha invitado que te la vuelva a enviar.', 'Ask whoever invited you to send it again.'],
+  'Teixeix tapissos de colors': ['Teje tapices de colores', 'Weave colourful tapestries'],
+  'Llegeix els números de cada fila i columna i omple el teler fil a fil. Quinze mons, el fris de la setmana, lligues i reptes.': ['Lee los números de cada fila y columna y llena el telar hilo a hilo. Quince mundos, el friso de la semana, ligas y retos.', 'Read the numbers on each row and column and fill the loom thread by thread. Fifteen worlds, the weekly frieze, leagues and challenges.'],
+  'Aviat a l’App Store i a Google Play.': ['Pronto en la App Store y en Google Play.', 'Coming soon to the App Store and Google Play.'],
+  'Encara no tens l’app? Aviat serà a l’App Store i a Google Play.': ['¿Aún no tienes la app? Pronto estará en la App Store y en Google Play.', 'Don’t have the app yet? It’s coming soon to the App Store and Google Play.'],
+};
+const lang = (navigator.language || 'ca').slice(0, 2).toLowerCase();
+const li = lang === 'es' || lang === 'gl' || lang === 'eu' ? 0 : lang === 'ca' ? -1 : 1;
+document.documentElement.lang = li === 0 ? 'es' : li === 1 ? 'en' : 'ca';
+const L = (s, ...a) => (li < 0 ? s : (T[s] || [s, s])[li]).replace(/\{(\d)\}/g, (_, i) => a[+i]);
+const N = (o) => (o ? o[li === 0 ? 'es' : li === 1 ? 'en' : 'ca'] : '');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmtTime = (s) => (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0');
+
+const q = new URLSearchParams(location.search);
+const card = document.getElementById('card'), foot = document.getElementById('foot');
+const android = /android/i.test(navigator.userAgent);
+
+/// Obre l'app: a iOS amb l'esquema; a Android amb un «intent» que, si no hi ha l'app, torna aquí amb app=0.
+function opener(path) {
+  const u = new URL(location.href);
+  u.searchParams.set('app', '0');
+  const app = 'plotter://' + path;
+  const open = android ? `intent://${path}#Intent;scheme=plotter;S.browser_fallback_url=${encodeURIComponent(u.toString())};end` : app;
+  // una sola prova sola en obrir la pàgina (a iOS, si no hi ha l'app, Safari avisa que l'adreça no és vàlida: no hi insistim)
+  if (q.get('app') !== '0') setTimeout(() => { location.href = open; }, 350);
+  return open;
+}
+
+function copyBtn(id, text, label) {
+  const b = document.getElementById(id);
+  b.textContent = label;
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); b.textContent = L('Copiat!'); setTimeout(() => (b.textContent = label), 1800); } catch (_) {}
+  };
+}
+
+/// El teler buit del tapís (no se n'ensenya el dibuix: seria espatllar el repte).
+function loom(canvas, w, h) {
+  const dpr = window.devicePixelRatio || 1, size = 76;
+  canvas.width = size * dpr; canvas.height = size * dpr;
+  const g = canvas.getContext('2d');
+  g.scale(dpr, dpr);
+  const cell = Math.min(size / w, size / h), ox = (size - cell * w) / 2, oy = (size - cell * h) / 2;
+  g.fillStyle = '#2c3340';
+  const gap = cell > 6 ? 1 : cell > 3 ? .5 : 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) g.fillRect(ox + x * cell, oy + y * cell, cell - gap, cell - gap);
+}
+
+function decodeRepte(x) {
+  try {
+    let s = (x || '').replace(/\s/g, '').replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+    if (!s || s.length % 4 === 1) return null;
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    s += '='.repeat((4 - (s.length % 4)) % 4);
+    const bytes = Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+    const j = JSON.parse(new TextDecoder().decode(bytes));
+    if (!j || typeof j.l !== 'string' || !/^[a-z0-9-]{1,24}$/.test(j.l) || !j.r || typeof j.r.t !== 'number') return null;
+    const n = (v) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    return {
+      lvl: j.l,
+      name: typeof j.n === 'string' ? j.n.replace(/\s+/g, ' ').trim().slice(0, 30) : '',
+      code: typeof j.c === 'string' && /^[A-HJ-NP-Z]{6}$/.test(j.c.toUpperCase()) ? j.c.toUpperCase() : null,
+      res: { t: n(j.r.t), s: Math.min(3, n(j.r.s)), f: n(j.r.f), w: j.r.w === 1 || j.r.w === true },
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+function showRepte(raw) {
+  const r = decodeRepte(raw), t = r && TAPISSOS[r.lvl];
+  foot.textContent = L('Encara no tens l’app? Aviat serà a l’App Store i a Google Play.');
+  if (!r || !t) {
+    card.innerHTML = `<p class="tag">${L('Repte').toUpperCase()}</p><h1>${L('Aquest enllaç de repte no funciona')}</h1><p class="what">${L('Demana a qui t’ha reptat que te’l torni a enviar.')}</p>`;
+    return;
+  }
+  const open = opener('repte/' + raw);
+  const stars = `<span class="stars">${'★'.repeat(r.res.s)}<span class="off">${'★'.repeat(3 - r.res.s)}</span></span>`;
+  const size = t.c === 1 ? L('Tapís de {0}×{1} · 1 color', t.w, t.h) : L('Tapís de {0}×{1} · {2} colors', t.w, t.h, t.c);
+  const second = r.res.w
+    ? `<div class="stat"><b>${stars}</b><small>${L('estrelles').toUpperCase()}</small></div>`
+    : `<div class="stat"><b>${r.res.f}</b><small>${L('fils tibants').toUpperCase()}</small></div>`;
+  const shortCode = r.code;
+  card.innerHTML = `
+    <p class="tag">${L('Repte').toUpperCase()}</p>
+    <h1>${r.name ? L('{0} et repta', esc(r.name)) : L('Et reten a Anur Plotter')}</h1>
+    <p class="what">${L('El mateix tapís. Acaba’l amb més estrelles o, amb les mateixes, en menys temps.')}</p>
+    <div class="tapis"><canvas id="loom" aria-hidden="true"></canvas><div><b>${esc(N(t.n))}</b><span>${esc(N(t.m))} · ${size}</span></div></div>
+    <div class="stats">
+      <div class="stat"><b>${fmtTime(r.res.t)}</b><small>${(r.res.w ? L('temps per superar') : L('no l’ha acabat')).toUpperCase()}</small></div>
+      ${second}
+    </div>
+    <a class="btn" href="${open}">${L('Obre l’app i juga')}</a>
+    <hr>
+    <p class="how">${shortCode ? L('Si no s’obre: a Anur Plotter, toca «Accepta un repte» i escriu aquest codi.') : L('Si no s’obre: a Anur Plotter, toca «Accepta un repte» i enganxa aquest enllaç.')}</p>
+    <div class="code${shortCode ? '' : ' long'}">${shortCode || esc(location.origin + location.pathname + '?r=' + raw)}</div>
+    <button id="copy" type="button"></button>`;
+  loom(document.getElementById('loom'), t.w, t.h);
+  copyBtn('copy', shortCode || location.origin + location.pathname + '?r=' + raw, shortCode ? L('Copia el codi') : L('Copia l’enllaç'));
+}
+
+function showLliga(raw) {
+  const code = (raw || '').toUpperCase().replace(/[^A-Z]/g, '');
+  foot.textContent = L('Encara no tens l’app? Aviat serà a l’App Store i a Google Play.');
+  if (!/^[A-HJ-NP-Z]{6}$/.test(code)) {
+    card.innerHTML = `<p class="tag">${L('Lliga').toUpperCase()}</p><h1>${L('Aquesta invitació no funciona')}</h1><p class="what">${L('Demana a qui t’ha convidat que te la torni a enviar.')}</p>`;
+    return;
+  }
+  const open = opener('lliga/' + code);
+  card.innerHTML = `
+    <p class="tag">${L('Lliga').toUpperCase()}</p>
+    <h1>${L('T’han convidat a una lliga')}</h1>
+    <p class="what">${L('Cada dia, a veure qui fa més punts teixint tapissos. Hi caben 50 persones.')}</p>
+    <a class="btn" href="${open}">${L('Entra a la lliga')}</a>
+    <hr>
+    <p class="how">${L('Si no s’obre: a Anur Plotter, ves a Classificació › Entra amb un codi i escriu aquest codi.')}</p>
+    <div class="code">${code}</div>
+    <button id="copy" type="button"></button>`;
+  copyBtn('copy', code, L('Copia el codi'));
+}
+
+function showHome() {
+  card.innerHTML = `
+    <h1>${L('Teixeix tapissos de colors')}</h1>
+    <p class="what">${L('Llegeix els números de cada fila i columna i omple el teler fil a fil. Quinze mons, el fris de la setmana, lligues i reptes.')}</p>
+    <p class="how" style="margin:0">${L('Aviat a l’App Store i a Google Play.')}</p>`;
+}
+
+if (q.get('r')) showRepte(q.get('r'));
+else if (q.get('unir') === 'lliga') showLliga(q.get('codi'));
+else showHome();
+</script>
+</body>
+</html>
